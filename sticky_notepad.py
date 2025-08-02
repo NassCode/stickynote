@@ -178,15 +178,21 @@ class StickyNote:
             )
             self.text_area.pack(fill='both', expand=True)
             
-            # Configure scrollbar with modern styling
-            scrollbar = self.text_area.vbar
-            scrollbar.configure(
-                bg='#262626',
-                troughcolor='#262626',
-                activebackground='#404040',
-                bd=0,
-                width=8
-            )
+            # Configure scrollbar with modern styling - fix display issue
+            self.text_area.update_idletasks()  # Ensure widgets are created
+            try:
+                scrollbar = self.text_area.vbar
+                scrollbar.configure(
+                    bg='#404040',
+                    troughcolor='#262626',
+                    activebackground='#505050',
+                    bd=0,
+                    width=16,
+                    relief='flat',
+                    highlightthickness=0
+                )
+            except (AttributeError, tk.TclError):
+                pass
             
             # Modern floating save button
             save_btn = tk.Button(
