@@ -360,19 +360,22 @@ class StickyNote:
         search_entry.pack(side='left', fill='x', expand=True, pady=8, padx=(0, 12))
         search_entry.bind('<KeyRelease>', self.on_search)
         
-        # Modern clear button with better styling
+        # Modern clear button with better styling - fix cropped icon
         clear_btn = tk.Button(
             search_frame,
             text='🗑️',
             bg='#ff5f56',
             fg='white',
-            font=('Segoe UI', 12),
+            font=('Segoe UI', 10),
             bd=0,
             relief='flat',
             width=3,
             height=1,
+            padx=8,
+            pady=4,
             command=self.clear_all_history,
-            cursor='hand2'
+            cursor='hand2',
+            anchor='center'
         )
         clear_btn.pack(side='right', padx=(16, 0))
         self._add_hover_effect(clear_btn, '#ff5f56', '#ff3b30')
