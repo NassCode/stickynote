@@ -51,9 +51,9 @@ class StickyNote:
         
         # Setup main window (borderless display)
         self.main_window.title("Sticky Note Display")
-        self.main_window.geometry("350x280")
-        self.main_window.minsize(300, 220)
-        self.main_window.configure(bg='#2b2b2b')
+        self.main_window.geometry("380x320")
+        self.main_window.minsize(320, 240)
+        self.main_window.configure(bg='#0f0f0f')
         self.main_window.overrideredirect(True)
         self.main_window.attributes('-topmost', True)
         self.main_window.protocol("WM_DELETE_WINDOW", self.quit_app)
@@ -67,57 +67,63 @@ class StickyNote:
             return
             
         try:
-            # Custom dark title bar
-            self.title_bar = tk.Frame(self.main_window, bg='#1e1e1e', height=32)
+            # Modern glass-style title bar with gradient effect
+            self.title_bar = tk.Frame(self.main_window, bg='#181818', height=40)
             self.title_bar.pack(fill='x')
             self.title_bar.pack_propagate(False)
             
-            # Title text
+            # Add subtle border at bottom of title bar
+            border = tk.Frame(self.title_bar, bg='#333333', height=1)
+            border.pack(side='bottom', fill='x')
+            
+            # Title text with modern typography
             title_label = tk.Label(
                 self.title_bar,
-                text="📝 Sticky Note",
-                bg='#1e1e1e',
-                fg='#ffffff',
-                font=('Segoe UI', 9, 'bold'),
+                text="✨ Sticky Note",
+                bg='#181818',
+                fg='#e0e0e0',
+                font=('Segoe UI', 10, 'normal'),
                 anchor='w'
             )
-            title_label.pack(side='left', padx=10, pady=8)
+            title_label.pack(side='left', padx=16, pady=12)
             
-            # Window control buttons
-            btn_frame = tk.Frame(self.title_bar, bg='#1e1e1e')
-            btn_frame.pack(side='right', padx=5, pady=6)
+            # Modern window control buttons
+            btn_frame = tk.Frame(self.title_bar, bg='#181818')
+            btn_frame.pack(side='right', padx=8, pady=8)
             
-            # Minimize button
+            # Minimize button with modern design
             min_btn = tk.Button(
                 btn_frame,
-                text='−',
-                bg='#404040',
-                fg='white',
-                font=('Segoe UI', 9, 'bold'),
+                text='⸺',
+                bg='#282828',
+                fg='#e0e0e0',
+                font=('Segoe UI', 10),
                 bd=0,
                 width=3,
                 height=1,
+                relief='flat',
                 command=self.minimize_window
             )
-            min_btn.pack(side='left', padx=1)
+            min_btn.pack(side='left', padx=2)
             
-            # Close button
+            # Close button with modern design
             close_btn = tk.Button(
                 btn_frame,
                 text='✕',
-                bg='#e74c3c',
+                bg='#ff5f56',
                 fg='white',
-                font=('Segoe UI', 9, 'bold'),
+                font=('Segoe UI', 9),
                 bd=0,
                 width=3,
                 height=1,
+                relief='flat',
                 command=self.quit_app
             )
-            close_btn.pack(side='left', padx=(2,0))
+            close_btn.pack(side='left', padx=(4,0))
             
-            # Add hover effects
-            self._add_hover_effect(min_btn, '#404040', '#505050')
-            self._add_hover_effect(close_btn, '#e74c3c', '#c0392b')
+            # Add modern hover effects
+            self._add_hover_effect(min_btn, '#282828', '#404040')
+            self._add_hover_effect(close_btn, '#ff5f56', '#ff3b30')
             
             # Bind dragging to title bar
             self.title_bar.bind('<Button-1>', self.start_drag)
@@ -125,60 +131,104 @@ class StickyNote:
             title_label.bind('<Button-1>', self.start_drag)
             title_label.bind('<B1-Motion>', self.on_drag)
             
-            # Create notebook for tabs
-            self.notebook = ttk.Notebook(self.main_window)
-            self.notebook.pack(fill='both', expand=True, padx=3, pady=(0,3))
+            # Create modern notebook with custom styling
+            style = ttk.Style()
+            style.theme_use('clam')
             
-            # Note tab
-            note_frame = tk.Frame(self.notebook, bg='#3c3c3c')
-            self.notebook.add(note_frame, text='📝 Note')
+            # Configure modern tab style
+            style.configure('Modern.TNotebook', 
+                          background='#0f0f0f',
+                          borderwidth=0)
+            style.configure('Modern.TNotebook.Tab',
+                          background='#282828',
+                          foreground='#e0e0e0',
+                          padding=[16, 8],
+                          focuscolor='none',
+                          borderwidth=0)
+            style.map('Modern.TNotebook.Tab',
+                     background=[('selected', '#404040'), ('active', '#353535')])
             
-            # Main text area
+            self.notebook = ttk.Notebook(self.main_window, style='Modern.TNotebook')
+            self.notebook.pack(fill='both', expand=True, padx=0, pady=0)
+            
+            # Note tab with modern frame
+            note_frame = tk.Frame(self.notebook, bg='#1a1a1a')
+            self.notebook.add(note_frame, text=' 📝 Note ')
+            
+            # Modern text area with clean design
+            text_container = tk.Frame(note_frame, bg='#1a1a1a')
+            text_container.pack(fill='both', expand=True, padx=16, pady=16)
+            
             self.text_area = scrolledtext.ScrolledText(
-                note_frame,
+                text_container,
                 wrap='word',
-                bg='#3c3c3c',
-                fg='white',
-                font=('Consolas', 11),
+                bg='#262626',
+                fg='#f0f0f0',
+                font=('SF Pro Text', 12) if sys.platform == 'darwin' else ('Segoe UI', 11),
                 bd=0,
-                padx=12,
-                pady=12,
-                insertbackground='#007acc',
-                selectbackground='#007acc',
+                relief='flat',
+                padx=20,
+                pady=20,
+                insertbackground='#0078d4',
+                selectbackground='#0078d4',
                 selectforeground='white',
                 undo=True,
-                maxundo=20
+                maxundo=50
             )
-            self.text_area.pack(fill='both', expand=True, padx=8, pady=8)
+            self.text_area.pack(fill='both', expand=True)
             
-            # Small save icon button positioned at top-left corner
+            # Configure scrollbar with modern styling
+            scrollbar = self.text_area.vbar
+            scrollbar.configure(
+                bg='#262626',
+                troughcolor='#262626',
+                activebackground='#404040',
+                bd=0,
+                width=8
+            )
+            
+            # Modern floating save button
             save_btn = tk.Button(
                 note_frame,
                 text='💾',
-                bg='#007acc',
+                bg='#0078d4',
                 fg='white',
-                font=('Segoe UI', 12),
-                bd=1,
-                relief='raised',
-                width=2,
+                font=('SF Pro Text', 13) if sys.platform == 'darwin' else ('Segoe UI', 12),
+                bd=0,
+                relief='flat',
+                width=3,
                 height=1,
-                command=self.save_current_note
+                command=self.save_current_note,
+                cursor='hand2'
             )
-            save_btn.place(x=10, rely=1.0, y=-30, anchor='sw')
-            self._add_hover_effect(save_btn, '#007acc', '#005a9e')
+            save_btn.place(x=20, rely=1.0, y=-20, anchor='sw')
+            
+            # Add modern hover effect
+            self._add_hover_effect(save_btn, '#0078d4', '#106ebe')
             
             # History tab
             self.create_history_tab()
             
-            # Create resize corner (positioned relative to main window, not overlapping content)
+            # Modern resize corner with subtle design
             self.resize_corner = tk.Frame(
                 self.main_window,
                 bg='#404040',
-                width=15,
-                height=15,
+                width=12,
+                height=12,
                 cursor='size_nw_se'
             )
-            self.resize_corner.place(relx=1.0, rely=1.0, anchor='se', x=-3, y=-3)
+            self.resize_corner.place(relx=1.0, rely=1.0, anchor='se', x=-2, y=-2)
+            
+            # Add resize grip pattern with proper event binding
+            for i in range(3):
+                for j in range(3):
+                    if i + j >= 2:
+                        dot = tk.Label(self.resize_corner, text='·', bg='#404040', 
+                                     fg='#666666', font=('Segoe UI', 6), cursor='size_nw_se')
+                        dot.place(x=2+j*3, y=2+i*3)
+                        # Bind resize events to each dot as well
+                        dot.bind('<Button-1>', self.start_resize)
+                        dot.bind('<B1-Motion>', self.on_resize)
             
             # Bind resize events
             self.resize_corner.bind('<Button-1>', self.start_resize)
@@ -206,13 +256,13 @@ class StickyNote:
             text=message,
             bg='#2d5016',
             fg='white',
-            font=('Segoe UI', 9),
-            padx=12,
-            pady=6,
-            relief='solid',
-            bd=1
+            font=('SF Pro Text', 10) if sys.platform == 'darwin' else ('Segoe UI', 10),
+            padx=16,
+            pady=8,
+            relief='flat',
+            bd=0
         )
-        toast.place(relx=0.5, y=50, anchor='n')
+        toast.place(relx=0.5, y=60, anchor='n')
         
         # Auto-hide after 2 seconds
         self.main_window.after(2000, lambda: toast.destroy() if toast.winfo_exists() else None)
@@ -274,64 +324,79 @@ class StickyNote:
             self.refresh_history_list()
     
     def create_history_tab(self):
-        """Create the history tab UI"""
-        self.history_frame = tk.Frame(self.notebook, bg='#3c3c3c')
-        self.notebook.add(self.history_frame, text='📚 History')
+        """Create the modern history tab UI"""
+        self.history_frame = tk.Frame(self.notebook, bg='#1a1a1a')
+        self.notebook.add(self.history_frame, text=' 📚 History ')
         
-        # Search frame
-        search_frame = tk.Frame(self.history_frame, bg='#3c3c3c')
-        search_frame.pack(fill='x', padx=10, pady=10)
+        # Modern search frame with better spacing
+        search_frame = tk.Frame(self.history_frame, bg='#1a1a1a')
+        search_frame.pack(fill='x', padx=16, pady=16)
         
-        tk.Label(search_frame, text='🔍', bg='#3c3c3c', fg='white', font=('Segoe UI', 10)).pack(side='left')
+        # Search icon and entry in a container
+        search_container = tk.Frame(search_frame, bg='#262626', relief='flat')
+        search_container.pack(side='left', fill='x', expand=True)
+        
+        tk.Label(search_container, text='🔍', bg='#262626', fg='#b0b0b0', 
+                font=('Segoe UI', 11)).pack(side='left', padx=(12, 8), pady=8)
         
         self.search_var = tk.StringVar()
         search_entry = tk.Entry(
-            search_frame,
+            search_container,
             textvariable=self.search_var,
-            bg='#2b2b2b',
-            fg='white',
-            font=('Segoe UI', 9),
-            bd=1,
-            relief='solid'
+            bg='#262626',
+            fg='#f0f0f0',
+            font=('Segoe UI', 10),
+            bd=0,
+            relief='flat',
+            insertbackground='#0078d4'
         )
-        search_entry.pack(side='left', fill='x', expand=True, padx=(5,10))
+        search_entry.pack(side='left', fill='x', expand=True, pady=8, padx=(0, 12))
         search_entry.bind('<KeyRelease>', self.on_search)
         
-        # Clear history button
+        # Modern clear button
         clear_btn = tk.Button(
             search_frame,
-            text='🗑️ Clear',
-            bg='#e74c3c',
+            text='🗑️',
+            bg='#ff5f56',
             fg='white',
-            font=('Segoe UI', 8),
+            font=('Segoe UI', 11),
             bd=0,
-            padx=8,
-            pady=2,
-            command=self.clear_all_history
+            relief='flat',
+            width=3,
+            height=1,
+            command=self.clear_all_history,
+            cursor='hand2'
         )
-        clear_btn.pack(side='right')
-        self._add_hover_effect(clear_btn, '#e74c3c', '#c0392b')
+        clear_btn.pack(side='right', padx=(12, 0))
+        self._add_hover_effect(clear_btn, '#ff5f56', '#ff3b30')
         
-        # History listbox with scrollbar
-        list_frame = tk.Frame(self.history_frame, bg='#3c3c3c')
-        list_frame.pack(fill='both', expand=True, padx=10, pady=(0,10))
+        # Modern history list container
+        list_container = tk.Frame(self.history_frame, bg='#1a1a1a')
+        list_container.pack(fill='both', expand=True, padx=16, pady=(0, 16))
         
-        # Scrollbar
-        scrollbar = tk.Scrollbar(list_frame, bg='#404040')
+        # List frame with modern styling
+        list_frame = tk.Frame(list_container, bg='#262626')
+        list_frame.pack(fill='both', expand=True)
+        
+        # Modern scrollbar
+        scrollbar = tk.Scrollbar(list_frame, bg='#262626', troughcolor='#262626',
+                               activebackground='#404040', bd=0, width=8)
         scrollbar.pack(side='right', fill='y')
         
-        # Listbox
+        # Modern listbox
         self.history_listbox = tk.Listbox(
             list_frame,
-            bg='#2b2b2b',
-            fg='white',
-            font=('Segoe UI', 9),
+            bg='#262626',
+            fg='#f0f0f0',
+            font=('Segoe UI', 10),
             bd=0,
-            selectbackground='#007acc',
+            relief='flat',
+            selectbackground='#0078d4',
             selectforeground='white',
+            activestyle='none',
             yscrollcommand=scrollbar.set
         )
-        self.history_listbox.pack(side='left', fill='both', expand=True)
+        self.history_listbox.pack(side='left', fill='both', expand=True, padx=8, pady=8)
         scrollbar.config(command=self.history_listbox.yview)
         
         # Bind events
