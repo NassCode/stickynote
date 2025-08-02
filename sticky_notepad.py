@@ -7,6 +7,8 @@ class StickyNote:
         self.parent_window = None
         self.main_window = None
         self.text_area = None
+        self.title_bar = None
+        self.resize_corner = None
         self.drag_start_x = 0
         self.drag_start_y = 0
         self.is_minimized = False
@@ -166,11 +168,17 @@ class StickyNote:
     
     def on_drag(self, event):
         """Handle window dragging"""
-        x = self.main_window.winfo_x() + (event.x_root - self.drag_start_x)
-        y = self.main_window.winfo_y() + (event.y_root - self.drag_start_y)
-        self.main_window.geometry(f'+{x}+{y}')
-        self.drag_start_x = event.x_root
-        self.drag_start_y = event.y_root
+        if not self.main_window:
+            return
+        try:
+            x = self.main_window.winfo_x() + (event.x_root - self.drag_start_x)
+            y = self.main_window.winfo_y() + (event.y_root - self.drag_start_y)
+            self.main_window.geometry(f'+{x}+{y}')
+            self.drag_start_x = event.x_root
+            self.drag_start_y = event.y_root
+        except tk.TclError:
+            # Window may have been destroyed
+            pass
     
     def start_resize(self, event):
         """Start resizing the window"""
@@ -181,45 +189,76 @@ class StickyNote:
     
     def on_resize(self, event):
         """Handle window resizing"""
-        # Calculate new size
-        width_change = event.x_root - self.resize_start_x
-        height_change = event.y_root - self.resize_start_y
-        
-        new_width = max(250, self.resize_start_width + width_change)  # Min width 250
-        new_height = max(180, self.resize_start_height + height_change)  # Min height 180
-        
-        # Apply new size
-        self.main_window.geometry(f'{new_width}x{new_height}')
+        if not self.main_window:
+            return
+        try:
+            # Calculate new size
+            width_change = event.x_root - self.resize_start_x
+            height_change = event.y_root - self.resize_start_y
+            
+            new_width = max(250, self.resize_start_width + width_change)  # Min width 250
+            new_height = max(180, self.resize_start_height + height_change)  # Min height 180
+            
+            # Apply new size
+            self.main_window.geometry(f'{new_width}x{new_height}')
+        except tk.TclError:
+            # Window may have been destroyed
+            pass
     
     def minimize_window(self):
         """Minimize to taskbar"""
-        self.is_minimized = True
-        self.main_window.withdraw()
-        self.parent_window.iconify()
+        if self.main_window and self.parent_window:
+            try:
+                self.is_minimized = True
+                self.main_window.withdraw()
+                self.parent_window.iconify()
+            except tk.TclError:
+                # Window may have been destroyed
+                pass
     
     def restore_from_taskbar(self, event=None):
         """Restore window from taskbar"""
-        if self.is_minimized:
-            self.is_minimized = False
-            self.parent_window.deiconify()
-            self.parent_window.withdraw()  # Hide parent again
-            self.main_window.deiconify()
-            self.main_window.lift()
-            self.main_window.focus_force()
+        if self.is_minimized and self.main_window and self.parent_window:
+            try:
+                self.is_minimized = False
+                self.parent_window.deiconify()
+                self.parent_window.withdraw()  # Hide parent again
+                self.main_window.deiconify()
+                self.main_window.lift()
+                self.main_window.focus_force()
+            except tk.TclError:
+                # Window may have been destroyed
+                pass
     
     def cleanup(self):
         """Clean up resources"""
         try:
+            # Clear text area content and references
             if self.text_area:
-                self.text_area.delete('1.0', tk.END)
+                try:
+                    self.text_area.delete('1.0', tk.END)
+                except tk.TclError:
+                    pass
                 self.text_area = None
-                
+            
+            # Clear UI element references
+            self.title_bar = None
+            self.resize_corner = None
+            
+            # Destroy windows in order
             if self.main_window:
-                self.main_window.destroy()
+                try:
+                    self.main_window.destroy()
+                except tk.TclError:
+                    pass
                 self.main_window = None
                 
             if self.parent_window:
-                self.parent_window.destroy()
+                try:
+                    self.parent_window.quit()  # Exit mainloop first
+                    self.parent_window.destroy()
+                except tk.TclError:
+                    pass
                 self.parent_window = None
                 
         except Exception as e:
