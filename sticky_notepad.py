@@ -360,13 +360,13 @@ class StickyNote:
         search_entry.pack(side='left', fill='x', expand=True, pady=8, padx=(0, 12))
         search_entry.bind('<KeyRelease>', self.on_search)
         
-        # Modern clear button
+        # Modern clear button with better styling
         clear_btn = tk.Button(
             search_frame,
             text='🗑️',
             bg='#ff5f56',
             fg='white',
-            font=('Segoe UI', 11),
+            font=('Segoe UI', 12),
             bd=0,
             relief='flat',
             width=3,
@@ -374,7 +374,7 @@ class StickyNote:
             command=self.clear_all_history,
             cursor='hand2'
         )
-        clear_btn.pack(side='right', padx=(12, 0))
+        clear_btn.pack(side='right', padx=(16, 0))
         self._add_hover_effect(clear_btn, '#ff5f56', '#ff3b30')
         
         # Modern history list container
@@ -385,9 +385,10 @@ class StickyNote:
         list_frame = tk.Frame(list_container, bg='#262626')
         list_frame.pack(fill='both', expand=True)
         
-        # Modern scrollbar
-        scrollbar = tk.Scrollbar(list_frame, bg='#262626', troughcolor='#262626',
-                               activebackground='#404040', bd=0, width=8)
+        # Modern scrollbar with proper styling - fix display issue
+        scrollbar = tk.Scrollbar(list_frame, bg='#404040', troughcolor='#262626',
+                               activebackground='#505050', bd=0, width=16, relief='flat',
+                               highlightthickness=0)
         scrollbar.pack(side='right', fill='y')
         
         # Modern listbox
