@@ -146,14 +146,15 @@ class StickyNote:
                           focuscolor='none',
                           borderwidth=0)
             style.map('Modern.TNotebook.Tab',
-                     background=[('selected', '#404040'), ('active', '#353535')])
+                     background=[('selected', '#404040'), ('active', '#353535')],
+                     padding=[('selected', [16, 8]), ('!selected', [16, 8])])
             
             self.notebook = ttk.Notebook(self.main_window, style='Modern.TNotebook')
             self.notebook.pack(fill='both', expand=True, padx=0, pady=0)
             
             # Note tab with modern frame
             note_frame = tk.Frame(self.notebook, bg='#1a1a1a')
-            self.notebook.add(note_frame, text=' 📝 Note ')
+            self.notebook.add(note_frame, text='📝 Note')
             
             # Modern text area with clean design
             text_container = tk.Frame(note_frame, bg='#1a1a1a')
